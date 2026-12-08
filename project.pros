@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "AEZ-Template-Example",
+    "project_name": "CascadeUraz",
     "target": "v5",
     "templates": {
       "EZ-Template": {

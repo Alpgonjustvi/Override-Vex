@@ -8,13 +8,13 @@
 // Chassis constructor
 ez::Drive chassis({-1, -4},  // Left Chassis Ports (negative port will reverse it!)
                   {2, 3},    // Right Chassis Ports (negative port will reverse it!)
-                  16,         // IMU Port
+                  7,         // IMU Port
                   4.125,     // Wheel Diameter
                   343        // Wheel RPM
 );
 
 // Motor Grupları (Sağ/Sol yön ayarları)
-pros::MotorGroup Arm({-10, 6, 11, -13}, pros::MotorGearset::green, pros::MotorUnits::degrees);
+pros::MotorGroup Arm({6, -11}, pros::MotorGearset::green, pros::MotorUnits::degrees);
 
 // Pnömatikler
 ez::Piston Claw('A');
@@ -53,7 +53,7 @@ void alignToGoal() {
   if (target_cm < 1.0f) target_cm = 1.0f;
 
   float arm_target_deg = target_cm * DEG_PER_CM;
-  Arm.move_relative(arm_target_deg, ARM_VELOCITY);
+  Arm.move_absolute(arm_target_deg, ARM_VELOCITY);
 }
 
 void increaseStep() {
@@ -211,8 +211,8 @@ void configureBindings() {
 void opcontrol() {
   Arm.set_encoder_units_all(pros::MotorUnits::degrees);
   Arm.set_brake_mode_all(pros::MotorBrake::hold);
+  chassis.drive_brake_set(MOTOR_BRAKE_COAST); 
   Arm.tare_position_all();
-
   if (current_goal_cm <= 0) {
     current_goal_cm = MINI_GOAL_CM;
   }

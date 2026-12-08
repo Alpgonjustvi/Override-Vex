@@ -53,79 +53,52 @@ void default_constants() {
 // Drive Example
 ///
 void drive_example() {
-  // Change 0_deg to 90_deg because moving in +X is 90° in EZ-Template
-  chassis.odom_xyt_set(-66.0_in, 0.0_in, 90_deg);
+  int waittime = 1000;
+   chassis.odom_xyt_set(-64.9_in, 0.0_in, 90_deg);
 
-  // Straight segment 1 (Drives straight forward along +X without turning)
-  chassis.pid_odom_ptp_set({{-54.3_in, 0.0_in}, ez::fwd, 80});
-  chassis.pid_wait();
+// Straight segment 1 (forward ~13.9 in)
+chassis.pid_drive_set(14_in, 80);
+chassis.pid_wait();
 
-  // Action: move
+// Straight segment 2 (backward ~14.0 in, no 180-deg turn)
+chassis.pid_drive_set(-14.0_in, 80);
+chassis.pid_wait();
 
-  // Straight segment 2 (Reverse, still facing 0 deg)
-  chassis.pid_odom_ptp_set({{-65.4_in, 0.0_in}, ez::rev, 80});
-  chassis.pid_wait();
+// Straight segment 3 (forward ~13.6 in)
+chassis.pid_drive_set(14_in, 80);
+chassis.pid_wait();
 
-  // Action: move
+// Straight segment 4 (backward ~14.0 in, no 180-deg turn)
+chassis.pid_drive_set(-14.0_in, 80);
+chassis.pid_wait();
 
-  // Straight segment 3 (Forward, still facing 0 deg)
-  chassis.pid_odom_ptp_set({{-53.5_in, 0.0_in}, ez::fwd, 80});
-  chassis.pid_wait();
+// Straight segment 5: from (-65.4, 0.0) to (-50.0, -13.0) -> ~20.2 in
+    // TODO: Turn toward (-50.0, -13.0) first with chassis.pid_turn_set(angle, 80); chassis.pid_wait();
+    chassis.pid_drive_set(20.2_in, 80);
+    chassis.pid_wait();
 
-  // Action: move
+    // Action: turn
 
-  // Straight segment 4 (Reverse, still facing 0 deg)
-  chassis.pid_odom_ptp_set({{-64.9_in, 0.0_in}, ez::rev, 80});
-  chassis.pid_wait();
+    // Straight segment 6: same coordinate (-50.0, -13.0) -> 0 in (no drive needed unless backing up)
+    chassis.pid_drive_set(0.0_in, 80);
+    chassis.pid_wait();
 
-  // Action: move
+    // Action: release
 
-  // Straight segment 5 (Forward, starting from 0 deg)
-  chassis.pid_odom_ptp_set({{-50.4_in, -15.3_in}, ez::fwd, 80});
-  chassis.pid_wait();
+    // Straight segment 7: from (-50.0, -13.0) to (-50.0, -8.1) -> ~4.9 in
+    chassis.pid_drive_set(4.9_in, 80);
+    chassis.pid_wait();
 
-  // Action: release
+    // Straight segment 8: same coordinate (-50.0, -8.1) -> 0 in (no drive needed)
+    chassis.pid_drive_set(0.0_in, 80);
+    chassis.pid_wait();
 
-  // Straight segment 6
-  chassis.pid_odom_ptp_set({{-49.3_in, -6.1_in}, ez::fwd, 80});
-  chassis.pid_wait();
-
-  // Action: move
-
-  // Straight segment 7
-  chassis.pid_odom_ptp_set({{-28.5_in, -17.4_in}, ez::fwd, 80});
-  chassis.pid_wait();
-
-  // Action: clamp
-
-  // Straight segment 8
-  chassis.pid_odom_ptp_set({{-17.8_in, -23.9_in}, ez::fwd, 80});
-  chassis.pid_wait();
-
-  // Action: turn
-
-  // Straight segment 9
-  chassis.pid_odom_ptp_set({{-39.6_in, -25.6_in}, ez::fwd, 80});
-  chassis.pid_wait();
-
-  // Action: clamp
-
-  // Straight segment 10
-  chassis.pid_odom_ptp_set({{-24.5_in, -25.1_in}, ez::fwd, 80});
-  chassis.pid_wait();
-
-  // Action: turn
-
-  // Straight segment 11
-  chassis.pid_odom_ptp_set({{-43.8_in, -43.3_in}, ez::fwd, 80});
-  chassis.pid_wait();
-
-  // Action: clamp
-
-  // Straight segment 12
-  chassis.pid_odom_ptp_set({{-49.7_in, -35.0_in}, ez::fwd, 80});
-  chassis.pid_wait();
+    // Straight segment 9: from (-50.0, -8.1) to (-32.9, -17.2) -> ~19.4 in
+    // TODO: Turn toward (-32.9, -17.2) first with chassis.pid_turn_set(angle, 80); chassis.pid_wait();
+    chassis.pid_drive_set(19.4_in, 80);
+    chassis.pid_wait();
 }
+
 
 ///
 // Turn Example
