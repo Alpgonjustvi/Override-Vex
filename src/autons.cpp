@@ -40,7 +40,7 @@ void default_constants() {
   // The amount that turns are prioritized over driving in odom motions
   // - if you have tracking wheels, you can run this higher.  1.0 is the max
   chassis.odom_turn_bias_set(0.9);
-  chassis.drive_imu_scaler_set(1.20);
+  //chassis.drive_imu_scaler_set(1.20);
   chassis.odom_look_ahead_set(7_in);           // This is how far ahead in the path the robot looks at
   chassis.odom_boomerang_distance_set(16_in);  // This sets the maximum distance away from target that the carrot point can be
   chassis.odom_boomerang_dlead_set(0.625);     // This handles how aggressive the end of boomerang motions are
@@ -375,7 +375,7 @@ void measure_offsets() {
 //
 ///
 void urazA() {
-  chassis.odom_xyt_set(-66.6_in, 6.9_in, 0_deg);
+  chassis.odom_xyt_set(-66.6_in, 6.9_in, 90_deg);
 
     // Straight segment 1
     chassis.pid_odom_ptp_set({{-49.5_in, -14.5_in}, ez::fwd, 80});
