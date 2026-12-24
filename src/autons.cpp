@@ -10,6 +10,9 @@ const int DRIVE_SPEED = 110;
 const int TURN_SPEED = 90;
 const int SWING_SPEED = 110;
 
+extern pros::adi::DigitalOut Claw;
+extern bool claw_state;
+extern pros::Motor Toggle;
 ///
 // Constants
 ///
@@ -376,13 +379,17 @@ void measure_offsets() {
 ///
 void urazA() {
   chassis.odom_xyt_set(-66.6_in, 6.9_in, 90_deg);
-
+    Toggle.move_relative(90, 127);
+    pros::delay(250);
     // Straight segment 1
     chassis.pid_odom_ptp_set({{-49.5_in, -14.5_in}, ez::fwd, 80});
     chassis.pid_wait();
+    claw_state = !claw_state;
+    Claw.set_value(claw_state);
+    pros::delay(500);
 
     // Straight segment 2
-    chassis.pid_odom_ptp_set({{-49.5_in, -1.0_in}, ez::fwd, 80});
+    chassis.pid_odom_ptp_set({{-49.5_in, -1.0_in}, ez::rev, 80});
     chassis.pid_wait();
 
     // Straight segment 3
