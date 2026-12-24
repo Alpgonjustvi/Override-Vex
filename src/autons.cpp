@@ -13,13 +13,15 @@ const int SWING_SPEED = 110;
 extern pros::adi::DigitalOut Claw;
 extern bool claw_state;
 extern pros::Motor Toggle;
+extern pros::MotorGroup Cascade;
 ///
 // Constants
+
 ///
 void default_constants() {
   // P, I, D, and Start I
   chassis.pid_drive_constants_set(28.0, 0.0, 190.0);         // Fwd/rev constants, used for odom and non odom motions
-  chassis.pid_heading_constants_set(11.0, 0.0, 0.0);        // Holds the robot straight while going forward without odom
+  chassis.pid_heading_constants_set(11.0, 0.0, 0.0);         // Holds the robot straight while going forward without odom
   chassis.pid_turn_constants_set(5.0, 0.0, 15.0, 15.0);      // Turn in place constants
   chassis.pid_swing_constants_set(6.0, 0.0, 65.0);           // Swing constants
   chassis.pid_odom_angular_constants_set(6.5, 0.0, 52.5);    // Angular control for odom motions
@@ -43,7 +45,7 @@ void default_constants() {
   // The amount that turns are prioritized over driving in odom motions
   // - if you have tracking wheels, you can run this higher.  1.0 is the max
   chassis.odom_turn_bias_set(0.9);
-  //chassis.drive_imu_scaler_set(1.20);
+  // chassis.drive_imu_scaler_set(1.20);
   chassis.odom_look_ahead_set(7_in);           // This is how far ahead in the path the robot looks at
   chassis.odom_boomerang_distance_set(16_in);  // This sets the maximum distance away from target that the carrot point can be
   chassis.odom_boomerang_dlead_set(0.625);     // This handles how aggressive the end of boomerang motions are
@@ -379,26 +381,31 @@ void measure_offsets() {
 ///
 void urazA() {
   chassis.odom_xyt_set(-66.6_in, 6.9_in, 90_deg);
-    Toggle.move_relative(90, 127);
-    pros::delay(250);
-    // Straight segment 1
-    chassis.pid_odom_ptp_set({{-49.5_in, -14.5_in}, ez::fwd, 80});
-    chassis.pid_wait();
-    claw_state = !claw_state;
-    Claw.set_value(claw_state);
-    pros::delay(500);
+  Cascade.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 
-    // Straight segment 2
-    chassis.pid_odom_ptp_set({{-49.5_in, -1.0_in}, ez::rev, 80});
-    chassis.pid_wait();
+  chassis.pid_drive_set(-6_in, 80);
+  Toggle.move_relative(1200, 100);
+  pros::delay(2000);
+  chassis.pid_wait();
+  
+  chassis.pid_drive_set(6_in, 60);
+  chassis.pid_wait();
+  Cascade.move_relative(240, 100);
+  chassis.pid_turn_set(165_deg, 60);
+  chassis.pid_wait();
+  chassis.pid_odom_ptp_set({{-49.5_in, -14.0_in}, ez::fwd, 75});
+  chassis.pid_wait();
+  claw_state = !claw_state;
+  Claw.set_value(claw_state);
+  pros::delay(500);
 
-    // Straight segment 3
-    chassis.pid_odom_ptp_set({{-31.0_in, -18.9_in}, ez::fwd, 80});
-    chassis.pid_wait();
+  // Straight segment 2
+  chassis.pid_odom_ptp_set({{-49.5_in, -1.0_in}, ez::rev, 80});
+  Cascade.move_relative(-240, 100);
+  chassis.pid_wait();
 }
 ///
 //
-///
 void urazB() {
   chassis.odom_theta_set(0_deg);
   double start_deg = chassis.odom_theta_get();
@@ -409,6 +416,4 @@ void urazB() {
 
   chassis.pid_turn_set(90_deg, TURN_SPEED);
   chassis.pid_wait();
-
-
 }
