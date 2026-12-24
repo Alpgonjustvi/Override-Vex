@@ -275,6 +275,41 @@ void opcontrol() {
 
     ez_template_extras();
 
+    const int turn_deadband = 10;
+    const int drive_deadband = 10;
+    const double kP_heading = 1.0;
+    const int max_correction = 35;
+
+    static double target_heading_deg = 0.0;
+    static bool holding_heading = false;
+
+    int forward_input = master.get_analog(ANALOG_LEFT_Y);
+    int turn_input = master.get_analog(ANALOG_RIGHT_X);
+
+    chassis.opcontrol_arcade_standard(ez::SPLIT);
+
+    if (std::abs(turn_input) <= turn_deadband && std::abs(forward_input) > drive_deadband) {
+      if (!holding_heading) {
+        target_heading_deg = chassis.odom_theta_get();
+        holding_heading = true;
+      }
+
+      double error_deg = target_heading_deg - chassis.odom_theta_get();
+      int correction = static_cast<int>(error_deg * kP_heading);
+
+      if (correction > max_correction) correction = max_correction;
+      if (correction < -max_correction) correction = -max_correction;
+
+      if (forward_input > drive_deadband) {
+        // İleri gidişte mevcut çalışan davranış
+        chassis.drive_set(forward_input + correction, forward_input - correction);
+      } else {
+        // Geri gidişte: sapma artarsa correction işaretini ters çevir (-correction yerine +correction)
+        chassis.drive_set(forward_input - correction, forward_input + correction);
+      }
+    } else {
+      holding_heading = false;
+    }
 
     if (master.get_digital(DIGITAL_L1)) {
       if (disableCascadeLimitTask || Cascade_Tracking.get_position() < 5500) {
