@@ -384,13 +384,15 @@ void urazA() {
   Cascade.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 
   chassis.pid_drive_set(-6_in, 80);
-  Toggle.move_relative(1200, 100);
+  Toggle.move_relative(900, 100);
   pros::delay(2000);
   chassis.pid_wait();
   
   chassis.pid_drive_set(6_in, 60);
   chassis.pid_wait();
-  Cascade.move_relative(240, 100);
+  Cascade.move(127);
+  pros::delay(250);
+  Cascade.brake();
   chassis.pid_turn_set(165_deg, 60);
   chassis.pid_wait();
   chassis.pid_odom_ptp_set({{-49.5_in, -14.0_in}, ez::fwd, 75});

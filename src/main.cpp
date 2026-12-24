@@ -274,10 +274,10 @@ void opcontrol() {
     }
 
     ez_template_extras();
-    chassis.opcontrol_arcade_standard(ez::SPLIT);
+
 
     if (master.get_digital(DIGITAL_L1)) {
-      if (disableCascadeLimitTask || Cascade_Tracking.get_position() < 5000) {
+      if (disableCascadeLimitTask || Cascade_Tracking.get_position() < 5500) {
         Cascade.move(127);
       } else {
         Cascade.brake();
@@ -296,6 +296,12 @@ void opcontrol() {
       Toggle.move(127);
     } else {
       Toggle.brake();
+    }
+
+    if (master.get_digital(DIGITAL_A)) {
+      chassis.opcontrol_speed_max_set(63);
+    } else if (master.get_digital(DIGITAL_B)) {
+      chassis.opcontrol_speed_max_set(127);
     }
 
     if (master.get_digital_new_press(DIGITAL_R2)) {
